@@ -1,0 +1,19 @@
+# Connection to the real car. Addresses and packet format come from the course starter code
+# (github.com/naomital/my-car-control). [GUESS] values must be checked with: tools.car check
+link:
+  ip: 172.16.11.1
+  port: 23458
+  video_url: rtsp://172.16.11.1/live/ch00_1
+  video_transport: tcp       # tcp or udp. [GUESS] try udp if the picture lags
+  fps: 25.0                  # [measured] media/original*.mp4
+  send_hz: 25.0              # commands are repeated, so one lost packet does not matter
+  watchdog_s: 0.15           # stop if our own program goes quiet this long. The stop leaves
+                             # up to 0.05 s later, so this keeps the 0.2 s of SRS NFR-5
+  video_timeout_s: 0.3       # stop if no new picture arrives for this long
+  # Byte values inside the packet. If a direction is reversed, swap the values around 128.
+  steer_left_byte: 64
+  steer_center_byte: 128     # change by a few if the car pulls to one side
+  steer_right_byte: 192
+  full_speed_byte: 160       # [GUESS] byte sent at 100% speed, so 30% gives 138, the
+                             # "gentle forward" of the starter code
+  max_speed_pct: 40.0        # never drive faster than this, whatever is asked

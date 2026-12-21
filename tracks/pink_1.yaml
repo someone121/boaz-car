@@ -1,0 +1,46 @@
+# Traced from a phone video of pink sheet no. 1, flattened using the known 70x100 cm size.
+name: pink_1
+theme: pink
+size_cm: [70, 100]
+lane_width_cm: 12.0
+line_width_cm: 0.35
+dash_length_cm: [2.0, 3.3]   # random value per dash
+dash_gap_cm: [1.5, 3.8]      # random value per gap; dash + gap averages 5.3
+seed: 1
+# Dashed center line, in driving order (down the left side first, so U-turns go left).
+waypoints_cm:
+  - [7.0, 31.0]
+  - [7.0, 49.0]
+  - [7.0, 69.0]
+  - [7.4, 84.0]
+  - [9.0, 89.5]
+  - [14.0, 91.8]
+  - [24.0, 92.6]
+  - [37.0, 91.6]
+  - [47.0, 91.3]
+  - [56.0, 90.5]
+  - [60.5, 86.5]
+  - [61.8, 80.0]
+  - [59.0, 75.0]
+  - [53.0, 73.4]
+  - [40.5, 72.6]
+  - [33.5, 71.0]
+  - [29.3, 67.0]
+  - [28.3, 61.0]
+  - [28.3, 50.0]
+  - [28.3, 38.0]
+  - [29.0, 33.0]
+  - [32.0, 30.0]
+  - [39.7, 28.1]
+  - [52.0, 27.0]
+  - [58.0, 26.0]
+  - [61.5, 22.5]
+  - [61.8, 17.0]
+  - [60.0, 12.0]
+  - [57.0, 9.0]
+  - [50.0, 8.0]
+  - [29.0, 8.9]
+  - [18.0, 9.2]
+  - [12.8, 10.0]
+  - [8.8, 13.0]
+  - [7.0, 19.0]
