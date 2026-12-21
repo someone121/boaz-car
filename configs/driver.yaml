@@ -1,0 +1,7 @@
+driver:
+  speed_pct: 30.0          # on straights
+  corner_speed_pct: 24.0   # when the goal point is far to the side
+  lookahead_cm: 8.0        # distance to the goal point
+  min_confidence: 0.5      # 0.25 per dash in the chain, so 0.5 means two dashes
+  memory_s: 0.5            # with no dashes or solid line in view, keep going this long, then stop
+  lane_width_cm: 12.0      # used only when a solid line is all that is visible

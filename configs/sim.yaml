@@ -1,0 +1,37 @@
+# Every value is marked with where it came from:
+#   [measured]  measured by the team or from the recordings
+#   [estimated] derived from the recordings, good to roughly 10-20%
+#   [GUESS]     placeholder, replace once the real car is measured
+car:
+  length_cm: 6.8               # [measured]
+  width_cm: 3.2                # [measured]
+  wheelbase_cm: 4.0            # [measured]
+  # Full-lock circles of about 31 cm left and 26 cm right, reported by another team.
+  max_steer_left_deg: 14.5     # [estimated] measure on our own car
+  max_steer_right_deg: 17.1    # [estimated] measure on our own car
+  steer_trim_deg: 0.0          # [GUESS] measure drift with the wheel straight
+  max_speed_cm_s: 47.0         # [estimated] slowest mode; the fastest reaches about 83
+  min_moving_speed_pct: 10.0   # [GUESS]
+  speed_time_constant_s: 0.25  # [GUESS] how quickly it speeds up and slows down
+  steer_time_constant_s: 0.06  # [GUESS]
+  command_latency_s: 0.12      # [GUESS] total delay, video included
+  watchdog_s: 0.2              # SRS NFR-5
+
+camera:
+  width_px: 1280               # [measured] media/original*.mp4
+  height_px: 720               # [measured]
+  fps: 25.0                    # [measured]
+  fx_px: 557.0                 # [estimated] replace with tools.calibrate_camera
+  fy_px: 557.0                 # [estimated]
+  cx_px: 640.0                 # [GUESS] image center
+  cy_px: 360.0                 # [GUESS] image center
+  distortion: [0.0, 0.0, 0.0, 0.0, 0.0]  # [GUESS] k1 k2 p1 p2 k3
+  height_cm: 3.1               # [measured] lens height above the floor
+  pitch_down_deg: -1.5         # [estimated] negative: camera looks slightly up
+  forward_of_rear_axle_cm: 3.5 # [measured]
+
+image:
+  noise_std: 3.0
+  blur_px: 3                   # 0 or 1 turns blur off
+  brightness: 1.0
+  seed: 0
