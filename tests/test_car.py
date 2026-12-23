@@ -204,8 +204,8 @@ def test_run_files_have_one_row_per_frame(tmp_path):
                         ["0.040", "1", "52", "30"]]
     telemetry = list(csv.reader(open(tmp_path / "run" / "telemetry.csv")))
     assert telemetry[0] == ("time,frame,goal_x,lane_offset,d_vis_cm,curvature,confidence,"
-                            "latency_ms,mode").split(",")
-    assert telemetry[1][2:4] == ["0.12", "-1.8"] and telemetry[1][-1] == "chain"
+                            "latency_ms,mode,obstacle_kind,obstacle_conf,behavior").split(",")
+    assert telemetry[1][2:4] == ["0.12", "-1.8"] and telemetry[1][8:] == ["chain", "", "", ""]
     for name in ("raw.mp4", "overlay.mp4"):
         video = cv2.VideoCapture(str(tmp_path / "run" / name))
         assert video.get(cv2.CAP_PROP_FRAME_COUNT) == len(rows) - 1 == 4

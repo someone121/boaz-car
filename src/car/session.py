@@ -13,7 +13,7 @@ from src.car.link import CarLink
 from src.control.keyboard import apply_key, lower
 from src.control.lane_driver import LaneDriver
 from src.core.types import WHEEL_STRAIGHT
-from src.perception.overlay import draw_lane
+from src.perception.overlay import draw_lane, draw_obstacles
 from src.recorder.run_recorder import RunRecorder, Telemetry
 
 QUIT_KEYS = (ord("q"), 27)
@@ -69,6 +69,8 @@ def drive(stream: CameraStream, link: CarLink, window: Window, recorder: RunReco
                 wheel, speed = WHEEL_STRAIGHT, 0.0
             telemetry = describe(driver, frame, armed)
             shown = draw_lane(frame, driver.estimate, driver.view(frame))
+            if driver.obstacles:
+                draw_obstacles(shown, driver.obstacles, telemetry.behavior)
         speed = link.limit_speed(speed)
         link.send(wheel, speed)
         latency_ms = (time.monotonic() - time_s) * 1000
@@ -94,7 +96,7 @@ def drive(stream: CameraStream, link: CarLink, window: Window, recorder: RunReco
 
 
 def describe(driver: LaneDriver, frame: np.ndarray, armed: bool) -> Telemetry:
-    estimate, goal = driver.estimate, driver.goal
+    estimate, goal, obstacle = driver.estimate, driver.goal, driver.nearest_obstacle
     path = estimate.path if estimate.found else estimate.wall_path
     offset = -float(path[0][1]) if path is not None and len(path) else None
     goal_x, curvature = None, 0.0
@@ -103,7 +105,10 @@ def describe(driver: LaneDriver, frame: np.ndarray, armed: bool) -> Telemetry:
         goal_x = float(2 * x / frame.shape[1] - 1)
         curvature = float(2 * goal[1] / (goal @ goal))
     return Telemetry(goal_x, offset, estimate.visible_cm, curvature, estimate.confidence,
-                     mode=driver.mode if armed else "stop")
+                     mode=driver.mode if armed else "stop",
+                     obstacle_kind=obstacle.kind if obstacle else "",
+                     obstacle_conf=obstacle.confidence if obstacle else None,
+                     behavior=driver.behavior if armed else "stop")
 
 
 def _write(image: np.ndarray, text: str, color: tuple[int, int, int], line: int = 1) -> None:

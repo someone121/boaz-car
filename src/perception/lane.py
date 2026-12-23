@@ -23,6 +23,7 @@ RAY_ANGLES = np.radians(np.arange(-48, 49, 2))
 RAY_LENGTHS_CM = np.arange(3.0, 30.0, 0.1)
 MAX_WALL_GAP_CM = 5.0
 CONFIDENT_DASHES = 2
+COVER_MARGIN_PX = 4
 
 
 @dataclass(frozen=True)
@@ -67,8 +68,19 @@ class LaneDetector:
         return self._bev
 
     def detect(self, frame: np.ndarray) -> LaneEstimate:
-        bev = self.view(frame)
-        ink, dark = _line_mask(bev.warp(frame), bev.visible)
+        return self.detect_flat(self.view(frame).warp(frame))
+
+    def detect_flat(self, flat: np.ndarray, covered: np.ndarray | None = None) -> LaneEstimate:
+        """Same, for a picture that is already flattened.
+
+        covered: pixels hidden by obstacles, so their edges are not taken for lines.
+        """
+        bev = self._bev
+        if bev is None:
+            raise ValueError("call view() first")
+        if covered is not None and covered.any():
+            flat = _paint_over(flat, covered, bev.visible)
+        ink, dark = _line_mask(flat, bev.visible)
         candidates, walls = _split(ink)
         chain = _chain(candidates, walls)
         wall_path = None
@@ -82,6 +94,16 @@ class LaneDetector:
                            d.center + d.direction * d.length_cm / 2] for d in chain])
         return LaneEstimate(path, tuple(chain), tuple(candidates), dark,
                             min(1.0, len(chain) / 4), wall_path)
+
+
+def _paint_over(flat: np.ndarray, covered: np.ndarray, visible: np.ndarray) -> np.ndarray:
+    """Replace obstacles by the color of the sheet."""
+    size = 2 * COVER_MARGIN_PX + 1
+    covered = cv2.dilate(covered.astype(np.uint8), np.ones((size, size), np.uint8)).astype(bool)
+    sample = flat[::4, ::4][(visible & ~covered)[::4, ::4]]
+    flat = flat.copy()
+    flat[covered] = np.median(sample, axis=0) if len(sample) else 0
+    return flat
 
 
 def _line_mask(flat: np.ndarray, visible: np.ndarray) -> tuple[np.ndarray, bool]:

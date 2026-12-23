@@ -24,6 +24,9 @@ class Telemetry:
     confidence: float = 0.0
     latency_ms: float = 0.0           # from frame arrival to command sent
     mode: str = "stop"
+    obstacle_kind: str = ""           # the nearest one being followed
+    obstacle_conf: float | None = None
+    behavior: str = ""
 
 
 class RunRecorder:
