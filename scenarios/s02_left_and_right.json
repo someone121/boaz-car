@@ -1,0 +1,19 @@
+{
+  "name": "left and right",
+  "obstacles": [
+    {
+      "type": "barrier",
+      "x": 10.47,
+      "y": 65.98,
+      "w": 4.0,
+      "h": 2.0
+    },
+    {
+      "type": "barrier",
+      "x": 39.59,
+      "y": 95.0,
+      "w": 4.0,
+      "h": 2.0
+    }
+  ]
+}

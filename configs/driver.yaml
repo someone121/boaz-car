@@ -5,3 +5,26 @@ driver:
   min_confidence: 0.5      # 0.25 per dash in the chain, so 0.5 means two dashes
   memory_s: 0.5            # with no dashes or solid line in view, keep going this long, then stop
   lane_width_cm: 12.0      # used only when a solid line is all that is visible
+
+detection:                 # finding obstacles by color
+  hues: {tree: 81, barrier: 120, ramp: 140}  # OpenCV hue, 0-179. Same colors as src/sim/obstacles.py
+  hue_tolerance: 9
+  min_saturation: 160      # 0-255. Real floors and shadows reach about 125, the obstacles have 200
+  min_value: 80            # 0-255
+  min_width_cm: 0.8        # smaller colored spots are ignored
+  confirm_frames: 3        # frames in a row before an obstacle counts (FR-P3)
+  forget_frames: 4         # frames without it, where it should be visible, before it is forgotten
+  match_cm: 3.0            # how far it may seem to move between two frames
+
+avoidance:                 # distances along the road are measured from the rear axle
+  clearance_cm: 1.2        # free space to keep on each side of the car, if there is room
+  min_clearance_cm: 0.3    # squeeze through with this much if there is no more. Less: stop
+  hold_cm: 10.0            # closer than this, trust where in the lane it was seen from afar
+  approach_cm: 14.0        # length of the move aside, done before the front bumper gets there
+  return_cm: 16.0          # be back on the center line this long after it
+  join_cm: 8.0             # obstacles closer together than this are passed as one
+  assumed_length_cm: 4.0   # only the near side is visible, so assume at least this length
+  react_cm: 26.0           # slow down this long before it
+  stop_gap_cm: 4.0         # between the front bumper and an obstacle that blocks the road
+  avoid_speed_pct: 24.0
+  ramp_speed_pct: 18.0

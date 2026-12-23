@@ -74,10 +74,24 @@ class ImageConfig:
 
 
 @dataclass(frozen=True)
+class PlacementConfig:
+    """Rules for adding obstacles while the car drives (FR-E6)."""
+
+    max_width_share: float
+    min_gap_ahead_cm: float
+
+    def __post_init__(self) -> None:
+        if not 0 < self.max_width_share <= 1 or self.min_gap_ahead_cm < 0:
+            raise ValueError("placement.max_width_share must be in (0, 1] and "
+                             "placement.min_gap_ahead_cm cannot be negative")
+
+
+@dataclass(frozen=True)
 class SimConfig:
     car: CarConfig
     camera: CameraConfig
     image: ImageConfig
+    placement: PlacementConfig
 
 
 def build_section(cls: type, section: str, raw: Any) -> Any:
@@ -97,4 +111,5 @@ def load_config(path: str | Path) -> SimConfig:
         car=build_section(CarConfig, "car", raw.get("car")),
         camera=build_section(CameraConfig, "camera", raw.get("camera")),
         image=build_section(ImageConfig, "image", raw.get("image")),
+        placement=build_section(PlacementConfig, "placement", raw.get("placement")),
     )

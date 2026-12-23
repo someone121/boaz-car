@@ -35,10 +35,17 @@ class BirdsEyeView:
         self._map_x, self._map_y = maps[..., 0], maps[..., 1]
         self.visible = ((self._map_x >= 0) & (self._map_x < frame_size[0] - 1)
                         & (self._map_y >= 0) & (self._map_y < frame_size[1] - 1))
+        self._row = np.round(self._map_y).clip(0, frame_size[1] - 1).astype(int)
+        self._column = np.round(self._map_x).clip(0, frame_size[0] - 1).astype(int)
+        self.first_row = int(self._row[self.visible].min())
 
     def warp(self, frame: np.ndarray) -> np.ndarray:
         return cv2.remap(frame, self._map_x, self._map_y, cv2.INTER_LINEAR,
                          borderMode=cv2.BORDER_REPLICATE)
+
+    def warp_mask(self, mask: np.ndarray) -> np.ndarray:
+        """Flatten a yes/no picture of the camera frame, without blending."""
+        return mask[self._row, self._column] & self.visible
 
     @staticmethod
     def to_floor(pixels: np.ndarray) -> np.ndarray:
@@ -52,6 +59,17 @@ class BirdsEyeView:
         floor = np.asarray(floor, float)
         return np.column_stack([(floor[:, 1] + HALF_WIDTH_CM) * PX_PER_CM,
                                 (FAR_CM - floor[:, 0]) * PX_PER_CM])
+
+    def nearest_cm(self) -> float:
+        """The closest road straight ahead that is in the picture."""
+        middle = self.visible.shape[1] // 2
+        return float(self.to_floor([[middle, np.nonzero(self.visible[:, middle])[0].max()]])[0, 0])
+
+    def contains(self, point: np.ndarray) -> bool:
+        """Is this (forward, right) place in the picture?"""
+        column, row = np.round(self.to_pixels(point[None])[0]).astype(int)
+        rows, columns = self.visible.shape
+        return 0 <= row < rows and 0 <= column < columns and bool(self.visible[row, column])
 
     def to_frame(self, floor: np.ndarray) -> np.ndarray:
         """(forward, right) in cm -> (x, y) in the camera frame, for drawing."""

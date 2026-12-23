@@ -10,6 +10,8 @@ from typing import Protocol
 
 import numpy as np
 
+from src.core.obstacle import Obstacle
+
 WHEEL_STRAIGHT = 50.0
 
 
@@ -29,6 +31,20 @@ class Actuator(Protocol):
     def stop(self) -> None: ...
 
 
+class SimWorld(Protocol):
+    """The simulator as the obstacle editor sees it."""
+
+    def add_obstacle(self, obstacle: Obstacle) -> str:
+        """Return the new obstacle's id. Raises PlacementError if it may not go there."""
+        ...
+
+    def remove_obstacle(self, obstacle_id: str) -> None: ...
+
+    def clear_obstacles(self) -> None: ...
+
+    def ground_truth(self) -> SimState: ...
+
+
 @dataclass(frozen=True)
 class Pose:
     """Position of the middle of the rear axle."""
@@ -46,6 +62,15 @@ class Pose:
     def position(self) -> np.ndarray:
         return np.array([self.x, self.y])
 
+    def to_world(self, floor: np.ndarray) -> np.ndarray:
+        """(forward, right) points as seen from here -> world points."""
+        return self.position() + floor[:, :1] * self.forward() + floor[:, 1:] * self.right()
+
+    def to_local(self, points: np.ndarray) -> np.ndarray:
+        """World points -> (forward, right) as seen from here."""
+        steps = points - self.position()
+        return np.column_stack([steps @ self.forward(), steps @ self.right()])
+
 
 @dataclass(frozen=True)
 class SimState:
@@ -58,3 +83,4 @@ class SimState:
     lateral_offset_cm: float
     laps: int
     lane_exit: bool
+    collision: bool

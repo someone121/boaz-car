@@ -78,6 +78,17 @@ class Track:
         delta = np.roll(self.centerline, -1, axis=0) - np.roll(self.centerline, 1, axis=0)
         return np.arctan2(delta[:, 1], delta[:, 0])
 
+    def nearest_step(self, point: np.ndarray) -> int:
+        """Index of the center-line point closest to a place on the sheet."""
+        return int(np.linalg.norm(self.centerline - point, axis=1).argmin())
+
+    def place(self, along_cm: float, right_cm: float) -> tuple[float, float]:
+        """Point on the sheet, given the distance along the lap and to the right of the line."""
+        i = round(along_cm / self.step_cm) % len(self.centerline)
+        x, y = self.centerline[i]
+        return (float(x - right_cm * np.sin(self.headings[i])),
+                float(y + right_cm * np.cos(self.headings[i])))
+
     def reversed(self) -> Track:
         """The same sheet, driven the other way."""
         return replace(self, name=f"{self.name}_reversed", waypoints_cm=self.waypoints_cm[::-1])

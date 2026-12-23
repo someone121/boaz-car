@@ -13,6 +13,8 @@ If pip reports an SSL certificate error, add `--use-feature=truststore`.
 | --- | --- |
 | `-m tools.drive` | Drive by keyboard: A/D steer, W/S speed, SPACE stop, R restart, Q quit (English keyboard) |
 | `-m tools.drive --camera --steer 27` | Watch it drive by camera only, with wheels that turn 27° |
+| `-m tools.drive --camera --steer 27 --scenario scenarios/s08_slalom.json` | The same, with obstacles on the road. Keys 1/2/3 add a tree/barrier/ramp ahead, X removes all |
+| `-m tools.benchmark` | Laps, collisions and lane exits on the 10 scenarios (several minutes) |
 | `-m tools.replay "media/original (3).mp4"` | Run lane detection on a real video, saved in `runs/replay/` |
 | `-m tools.drive --auto` | Watch a driver that knows the true line (testing only) |
 | `-m tools.drive --variation 5` | Another random sheet: shape, color, width, dashes |
@@ -39,6 +41,26 @@ Add `--reverse` to `drive` or `measure_sim` for the other driving direction.
 Known limits: if the car is already off the sheet, it may follow the outer line from the wrong
 side. On the printed grey mat, colored patterns are sometimes mistaken for dashes.
 
+## Obstacles
+
+- **In the simulator:** trees, barriers and ramps (`src/sim/obstacles.py`). A new one appears in the
+  next frame. It may be at most half a lane wide and must leave 15 cm of free road in front of the
+  car, otherwise it is refused with the reason. A new kind is one class plus one line in
+  `src/editor/obstacle_factory.py`. The 10 test layouts are in `scenarios/`.
+- **Seeing them:** by color, from the camera picture only. The colors (teal, blue, violet) are almost
+  absent from all our recordings. In samples of 7 real videos there was no confirmed false obstacle
+  on the road, but the lens sometimes shows a violet glare, so violet is the riskiest color. An obstacle counts after 3 frames in a row, and is remembered
+  until the car has passed it, because the camera cannot see what is beside the car.
+- **What the car does** (`src/planning/`): `avoid` moves the path aside inside the lane,
+  `slow_down` is for ramps, `stop` is for a road with no room on either side, `cruise` is the rest.
+  In bends it leaves extra room for the front corner, which swings outward.
+- The numbers to tune are in `configs/driver.yaml`, under `detection` and `avoidance`.
+
+The simulated car drives through what it hits, and the collision is only counted.
+
+Results: [benchmark/first.md](benchmark/first.md). They assume wheels that turn 27°, see below.
+The real car does not use obstacle avoidance yet.
+
 ## Turning circle
 
 On `pink_1`, the cheating driver stays in the 12 cm lane at 30% speed only with a full-lock
@@ -49,4 +71,4 @@ to reverse in the U-turns, which the SRS currently leaves out of scope.
 
 ## Not included yet
 
-Obstacles and the phone page. For the real car, see [real-car.md](real-car.md).
+The phone page for drawing obstacles, and the learned models. For the real car, see [real-car.md](real-car.md).

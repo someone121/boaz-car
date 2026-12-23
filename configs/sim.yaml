@@ -35,3 +35,7 @@ image:
   blur_px: 3                   # 0 or 1 turns blur off
   brightness: 1.0
   seed: 0
+
+placement:                     # rules for adding obstacles while the car drives (FR-E6)
+  max_width_share: 0.5         # of the lane width
+  min_gap_ahead_cm: 15.0       # free road between the car and a new obstacle. It stops in about 7 cm at 30%

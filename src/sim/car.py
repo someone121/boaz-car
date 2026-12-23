@@ -32,6 +32,10 @@ class CarModel:
             return 0.0
         return self._config.max_speed_cm_s * speed_pct / 100.0
 
+    def lose_speed(self, share: float) -> None:
+        """A bump takes away this share of the current speed."""
+        self.speed_cm_s *= 1.0 - share
+
     def step(self, dt: float) -> None:
         self.time_s += dt
         while self._pending and self._pending[0][0] <= self.time_s + TIME_EPS:
